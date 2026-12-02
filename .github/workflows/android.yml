@@ -32,6 +32,7 @@ jobs:
           cp android/app/src/main/AndroidManifest.xml /tmp/manifest_backup.xml
           cp -r android/app/src/main/kotlin /tmp/kotlin_backup
           flutter create --platforms=android --org com.teacher --project-name teacher_assistant .
+          rm -f test/widget_test.dart
           cp /tmp/manifest_backup.xml android/app/src/main/AndroidManifest.xml
           rm -rf android/app/src/main/kotlin/com/teacher/teacher_assistant
           mkdir -p android/app/src/main/kotlin/com/teacher
