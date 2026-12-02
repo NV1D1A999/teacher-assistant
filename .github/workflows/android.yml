@@ -39,6 +39,12 @@ jobs:
           cp -r /tmp/kotlin_backup/com/teacher/assistant android/app/src/main/kotlin/com/teacher/
           sed -i 's/namespace = "[^"]*"/namespace = "com.teacher.assistant"/; s/applicationId = "[^"]*"/applicationId = "com.teacher.assistant"/' android/app/build.gradle
           grep -E 'namespace|applicationId' android/app/build.gradle
+          # Kotlin 版本对齐：模板默认的 Kotlin 编译器太旧，读不懂新版
+          # kotlin-stdlib（metadata 1.9.0），导致 compileReleaseKotlin 失败。
+          # 统一强制到 1.9.24，并打印出来确认。
+          grep -i 'kotlin' android/settings.gradle || true
+          sed -i -E 's/(org.jetbrains.kotlin.android" version ")[^"]*"/\1 1.9.24"/' android/settings.gradle
+          grep -i 'kotlin' android/settings.gradle
       - name: Install dependencies
         run: flutter pub get
       - name: Generate Drift code
