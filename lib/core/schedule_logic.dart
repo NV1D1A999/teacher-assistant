@@ -31,7 +31,9 @@ Set<int> parseWeeks(String weeks) {
 int weekNumberOf(DateTime date, DateTime firstWeekMonday) {
   final d = DateTime(date.year, date.month, date.day);
   final start = DateTime(firstWeekMonday.year, firstWeekMonday.month, firstWeekMonday.day);
-  return d.difference(start).inDays ~/ 7 + 1;
+  final diffDays = d.difference(start).inDays;
+  if (diffDays < 0) return 0; // 学期开始前的日期不属于任何一周
+  return diffDays ~/ 7 + 1;
 }
 
 /// 该课程规则在指定周数是否上课。
