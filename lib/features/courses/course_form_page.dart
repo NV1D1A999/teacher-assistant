@@ -138,6 +138,8 @@ class _CourseFormPageState extends ConsumerState<CourseFormPage> {
                 o.startMinutes - lead <= nowMinutes)
             .toList();
         if (missed.isNotEmpty) {
+          // lint 要求：跨 async 空隙用 context 前必须先验 mounted。
+          if (!mounted) return;
           final wantNow = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
