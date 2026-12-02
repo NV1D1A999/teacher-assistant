@@ -51,6 +51,16 @@ jobs:
           sed -i -E 's|gradle-[0-9.]+-all.zip|gradle-8.7-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
           grep 'com.android.application' android/settings.gradle
           grep distributionUrl android/gradle/wrapper/gradle-wrapper.properties
+          # flutter_local_notifications 用了 java.time API，minSdk 低于 26 必须开
+          # core library desugaring，否则 AGP 8.3 的 checkReleaseAarMetadata 会拦。
+          sed -i 's|compileOptions {|compileOptions {\n        coreLibraryDesugaringEnabled true|' android/app/build.gradle
+          cat >> android/app/build.gradle <<'EOF'
+
+          dependencies {
+              coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+          }
+          EOF
+          grep -A 3 'compileOptions' android/app/build.gradle; tail -5 android/app/build.gradle
           # 双保险：Flutter 的 Gradle 插件还可能从根 build.gradle 的
           # ext.kotlin_version 取 Kotlin 版本，settings.gradle 改了也不生效。
           # 两边都写 1.9.24，并把三个 Gradle 文件打印出来，方便下次直接看。
