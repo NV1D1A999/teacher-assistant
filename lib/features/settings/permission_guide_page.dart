@@ -62,7 +62,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
           ),
           const ListTile(
             title: Text('精确闹钟权限'),
-            subtitle: Text('Android 12 及以上：在系统设置 → 应用 → 教师助手 → 闹钟与提醒里开启。被拒时应用会用 15 分钟窗口闹钟兜底，时间可能差几分钟。'),
+            subtitle: Text('本应用安装时系统已自动授予精确闹钟权限，无需手动开启，也不会出现在系统“闹钟与提醒”列表里——找不到是正常的。如果以后提醒总是晚几分钟，说明走了 15 分钟窗口闹钟兜底。'),
           ),
           const ListTile(
             title: Text('后台运行与自启动（OPPO）'),

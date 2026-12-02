@@ -9,6 +9,7 @@ import '../../core/schedule_logic.dart';
 import '../../data/app_database.dart';
 import '../../data/course_service.dart';
 import '../../data/database_provider.dart';
+import '../../reminder/reminder_service.dart';
 import '../import/import_page.dart';
 import '../materials/material_templates_page.dart';
 import 'course_form_page.dart';
@@ -102,6 +103,10 @@ class CoursesPage extends ConsumerWidget {
                     );
                     if (ok == true) {
                       await CourseService(db).deleteCourse(c.id);
+                      // v1.0.1：删课后立即重排，取消该课已安排的闹钟。
+                      try {
+                        await ReminderService(db).rescheduleAll();
+                      } catch (_) {}
                     }
                       },
                     ),

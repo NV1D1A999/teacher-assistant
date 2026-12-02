@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/schedule_logic.dart';
 import '../../data/course_service.dart';
 import '../../data/database_provider.dart';
+import '../../reminder/reminder_service.dart';
 
 class CourseFormPage extends ConsumerStatefulWidget {
   const CourseFormPage({super.key, this.courseId});
@@ -105,6 +106,17 @@ class _CourseFormPageState extends ConsumerState<CourseFormPage> {
           weeks: _weeks.text.trim(),
           defaultMaterials: materials,
         );
+      }
+      // v1.0.1 修复：保存后立即重排提醒。之前只在应用启动时重排，
+      // 运行中新增/编辑的课不会安排闹钟（2026-12-02 真机测试：20:40 应响未响）。
+      try {
+        await ReminderService(db).rescheduleAll();
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('课程已保存，但提醒安排失败，重新打开应用后会自动补排')),
+          );
+        }
       }
       if (mounted) Navigator.of(context).pop(true);
     } finally {

@@ -60,14 +60,31 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell>
+    with WidgetsBindingObserver {
   int _index = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // 启动即重排未来 14 天提醒（开机恢复、改课、删课后都靠它兜底）。
     Future.microtask(() => rescheduleOnStartup(ref));
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // v1.0.1 安全网：从后台回到前台时也重排一次。应用常驻后台时
+  // initState 不会重跑，只靠启动重排会漏掉后台期间的改动。
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      Future.microtask(() => rescheduleOnStartup(ref));
+    }
   }
 
   static const _pages = [

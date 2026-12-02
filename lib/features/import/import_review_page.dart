@@ -14,6 +14,7 @@ import '../../core/schedule_logic.dart';
 import '../../data/app_database.dart';
 import '../../data/course_service.dart';
 import '../../data/database_provider.dart';
+import '../../reminder/reminder_service.dart';
 
 class ImportReviewPage extends ConsumerStatefulWidget {
   const ImportReviewPage({super.key, required this.candidates, required this.sourceType, required this.fileName});
@@ -90,6 +91,15 @@ class _ImportReviewPageState extends ConsumerState<ImportReviewPage> {
       );
       ok++;
     }
+    // v1.0.1：导入后立即重排提醒，否则导入的课要等下次启动才有闹钟。
+    var rescheduleFailed = false;
+    if (ok > 0) {
+      try {
+        await ReminderService(db).rescheduleAll();
+      } catch (_) {
+        rescheduleFailed = true;
+      }
+    }
     await db.into(db.importHistories).insert(
           ImportHistoriesCompanion.insert(
             sourceType: widget.sourceType,
@@ -101,7 +111,11 @@ class _ImportReviewPageState extends ConsumerState<ImportReviewPage> {
         );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('导入完成：成功 $ok 条，跳过 $skipped 条')),
+        SnackBar(
+        content: Text(rescheduleFailed
+            ? '导入完成：成功 $ok 条，跳过 $skipped 条；但提醒安排失败，重新打开应用后会自动补排'
+            : '导入完成：成功 $ok 条，跳过 $skipped 条'),
+      ),
       );
       Navigator.of(context).pop(true);
     }
