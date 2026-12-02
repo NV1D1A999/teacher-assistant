@@ -1,7 +1,7 @@
 name: teacher_assistant
 description: "Teacher Assistant 教师智能课程助手 — 单人本地离线课程管理，Flutter + Drift + 原生 AlarmManager 提醒。"
 publish_to: "none"
-version: 0.1.1+2
+version: 0.1.2+3
 
 environment:
   sdk: ^3.5.0

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import 'permission_guide_page.dart';
+import 'reminder_diagnostics_page.dart';
 import 'semester_form_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -27,6 +28,17 @@ class SettingsPage extends StatelessWidget {
             },
           ),
           const ListTile(title: Text('提醒设置'), subtitle: Text('默认提前 60 分钟，可选 5–120 分钟')),
+          ListTile(
+            title: const Text('提醒诊断'),
+            subtitle: const Text('精确闹钟是否可用、已安排的提醒、今天有没有课'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const ReminderDiagnosticsPage()),
+              );
+            },
+          ),
           const ListTile(title: Text('明日汇总'), subtitle: Text('默认每晚 20:00，可关闭、可改时间')),
           ListTile(
             title: const Text('权限引导'),

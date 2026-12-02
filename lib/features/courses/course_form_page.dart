@@ -75,8 +75,9 @@ class _CourseFormPageState extends ConsumerState<CourseFormPage> {
           .map((e) => e.trim())
           .where((e) => e.isNotEmpty)
           .toList();
+      int courseId;
       if (widget.courseId == null) {
-        await service.addCourseAndExpand(
+        courseId = await service.addCourseAndExpand(
           semesterId: semester.id,
           name: _name.text.trim(),
           className: _className.text.trim(),
@@ -93,7 +94,7 @@ class _CourseFormPageState extends ConsumerState<CourseFormPage> {
         // 编辑：先删旧规则重建（实例随之重展开；已调课/停课的实例保留）。
         // 简化处理：删除后按新值新增，id 会变——Phase 1.1 改为原位更新。
         await service.deleteCourse(widget.courseId!);
-        await service.addCourseAndExpand(
+        courseId = await service.addCourseAndExpand(
           semesterId: semester.id,
           name: _name.text.trim(),
           className: _className.text.trim(),
@@ -116,6 +117,49 @@ class _CourseFormPageState extends ConsumerState<CourseFormPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('课程已保存，但提醒安排失败，重新打开应用后会自动补排')),
           );
+        }
+      }
+      // v1.0.2：若今天这节课提醒时间已过（课还没上），别静默跳过——
+      // 明确告诉用户这次不会提醒，并给“现在提醒我”补救（第二次真机测试的教训）。
+      if (mounted) {
+        final now = DateTime.now();
+        final profiles = await db.select(db.teacherProfiles).get();
+        final lead = profiles.isEmpty ? 60 : profiles.first.defaultReminderMinutes;
+        final nowMinutes = now.hour * 60 + now.minute;
+        final todayOcc = await (db.select(db.courseOccurrences)
+              ..where((o) =>
+                  o.courseId.equals(courseId) &
+                  o.date.equals(DateTime(now.year, now.month, now.day))))
+            .get();
+        final missed = todayOcc
+            .where((o) =>
+                o.startMinutes > nowMinutes &&
+                o.startMinutes - lead <= nowMinutes)
+            .toList();
+        if (missed.isNotEmpty) {
+          final wantNow = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('提醒时间已过'),
+              content: Text(
+                  '今天这节课 ${minutesToTime(missed.first.startMinutes)} 上课，提前 $lead 分钟的提醒时间已经过了，这次不会自动提醒。要现在马上提醒一次吗？'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: const Text('不用了'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                  child: const Text('现在提醒我'),
+                ),
+              ],
+            ),
+          );
+          if (wantNow == true) {
+            try {
+              await ReminderService(db).scheduleImmediate(missed.first.id);
+            } catch (_) {}
+          }
         }
       }
       if (mounted) Navigator.of(context).pop(true);

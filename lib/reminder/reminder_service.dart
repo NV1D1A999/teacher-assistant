@@ -130,6 +130,40 @@ alarmRequestCode: dailySummaryRequestCode,
 );
 }
 
+/// v1.0.2 补救：今天这节课提醒时间已过、但课还没上，用户点“现在提醒我”时用。
+/// 5 秒后响一次，状态记为 immediate，不会被 rescheduleAll 取消或重复安排。
+Future<void> scheduleImmediate(int occurrenceId) async {
+final o = await (db.select(db.courseOccurrences)
+..where((x) => x.id.equals(occurrenceId)))
+.getSingleOrNull();
+if (o == null) return;
+final course = await (db.select(db.courses)
+..where((c) => c.id.equals(o.courseId)))
+.getSingleOrNull();
+if (course == null) return;
+final materials = await MaterialService(db).materialsForOccurrence(o.id);
+final body = _lessonBody(course, o, materials);
+final trigger = DateTime.now().add(const Duration(seconds: 5));
+final requestCode = o.id * 10 + 2;
+await _channel.invokeMethod('scheduleAlarm', {
+'requestCode': requestCode,
+'triggerAtMillis': trigger.millisecondsSinceEpoch,
+'title': '',
+'body': body,
+'occurrenceId': o.id,
+'type': 'lesson',
+});
+await db.into(db.reminders).insert(
+RemindersCompanion.insert(
+occurrenceId: Value(o.id),
+type: 'lesson',
+scheduledAt: trigger,
+alarmRequestCode: requestCode,
+status: const Value('immediate'),
+),
+);
+}
+
 String _lessonBody(Course course, CourseOccurrence o, List<LessonMaterial> materials) {
 final lines = <String>[
 '距离上课还有 ${course.reminderMinutesOverride?? 60} 分钟。',
