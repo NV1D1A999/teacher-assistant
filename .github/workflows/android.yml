@@ -64,6 +64,12 @@ jobs:
           echo "=== settings.gradle ==="; cat android/settings.gradle
           echo "=== app/build.gradle ==="; cat android/app/build.gradle
           echo "=== build.gradle ==="; cat android/build.gradle
+          # 绕过 metadata 版本检查：settings 与 buildscript 都已是 Kotlin 1.9.24，
+          # 但模板的 AGP 7.3.0 仍拉起 1.7.x 编译器，读不懂新版 AndroidX 库的
+          # metadata 1.8.0。这是编译器自己的建议做法，只跳过版本检查，
+          # 应用代码只用了普通的 MethodChannel 调用，不涉及新 Kotlin 特性。
+          sed -i 's|jvmTarget = JavaVersion.VERSION_1_8|jvmTarget = JavaVersion.VERSION_1_8\n        freeCompilerArgs += "-Xskip-metadata-version-check"|' android/app/build.gradle
+          grep -A 2 'kotlinOptions' android/app/build.gradle
       - name: Install dependencies
         run: flutter pub get
       - name: Generate Drift code
