@@ -1,6 +1,7 @@
 // 课程管理：列表 + 添加 / 编辑 / 删除。
 // 删除前弹确认；删除会同步删该课的实例与当天材料（CourseService 内处理），
 // Phase 4 还会在删前先取消这门课已安排的闹钟。
+import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

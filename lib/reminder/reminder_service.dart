@@ -11,6 +11,7 @@
 // 5. 课程改后重算、删后取消对应提醒：调用方在改/删 Course 后调 rescheduleAll()。
 // 6. 当天没课不发课前提醒；明日汇总在明天没课时仍可发一条“明天没有课程”？
 // 按用户要求：当天没课不发无意义提醒——汇总只在明天有课时发。
+import 'package:drift/drift.dart';
 import 'package:flutter/services.dart';
 
 import '../core/schedule_logic.dart';
