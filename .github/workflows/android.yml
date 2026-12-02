@@ -22,6 +22,22 @@ jobs:
         with:
           flutter-version: "3.24.0"
           channel: stable
+      - name: Regenerate Android scaffolding
+        # android/ 是手写的，只有 Manifest 与 Kotlin 代码，缺 settings.gradle、
+        # app/build.gradle、gradlew 与 res 资源，flutter build 会直接报 v1 embedding
+        # 失败。让 flutter create 按官方模板补齐脚手架，再把我们定制的
+        # AndroidManifest.xml 与 Kotlin 代码（MainActivity / Alarm）恢复回去，
+        # 并把包名改回 com.teacher.assistant。
+        run: |
+          cp android/app/src/main/AndroidManifest.xml /tmp/manifest_backup.xml
+          cp -r android/app/src/main/kotlin /tmp/kotlin_backup
+          flutter create --platforms=android --org com.teacher --project-name teacher_assistant .
+          cp /tmp/manifest_backup.xml android/app/src/main/AndroidManifest.xml
+          rm -rf android/app/src/main/kotlin/com/teacher/teacher_assistant
+          mkdir -p android/app/src/main/kotlin/com/teacher
+          cp -r /tmp/kotlin_backup/com/teacher/assistant android/app/src/main/kotlin/com/teacher/
+          sed -i 's/namespace = "[^"]*"/namespace = "com.teacher.assistant"/; s/applicationId = "[^"]*"/applicationId = "com.teacher.assistant"/' android/app/build.gradle
+          grep -E 'namespace|applicationId' android/app/build.gradle
       - name: Install dependencies
         run: flutter pub get
       - name: Generate Drift code
