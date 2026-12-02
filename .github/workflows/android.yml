@@ -58,9 +58,25 @@ jobs:
 
           dependencies {
               coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+              // ML Kit 文字识别：插件默认只带拉丁文，中文/梵文/日文/韩文是可选依赖，
+              // 不加的话 R8 报缺类、运行时中文识别也不可用。课表是中文，必须加。
+              implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+              implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+              implementation 'com.google.mlkit:text-recognition-japanese:16.0.1'
+              implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
           }
           EOF
-          grep -A 3 'compileOptions' android/app/build.gradle; tail -5 android/app/build.gradle
+          # 插件要求 compileSdk 35、NDK 25.1.8937393（Flutter 3.24 默认是 34 / 23.1）。
+          sed -i 's|compileSdk = flutter.compileSdkVersion|compileSdk = 35|' android/app/build.gradle
+          sed -i 's|ndkVersion = flutter.ndkVersion|ndkVersion = "25.1.8937393"|' android/app/build.gradle
+          # R8 混淆保留规则：ML Kit 文字识别类不被裁掉。
+          cat > android/app/proguard-rules.pro <<'EOF'
+          # ML Kit 文字识别
+          -keep class com.google.mlkit.vision.text.** { *; }
+          -dontwarn com.google.mlkit.vision.text.**
+          EOF
+          sed -i 's|signingConfig = signingConfigs.debug|signingConfig = signingConfigs.debug\n            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"|' android/app/build.gradle
+          grep -A 3 'compileOptions' android/app/build.gradle; grep -E 'compileSdk|ndkVersion|proguardFiles' android/app/build.gradle; tail -8 android/app/build.gradle
           # 双保险：Flutter 的 Gradle 插件还可能从根 build.gradle 的
           # ext.kotlin_version 取 Kotlin 版本，settings.gradle 改了也不生效。
           # 两边都写 1.9.24，并把三个 Gradle 文件打印出来，方便下次直接看。
