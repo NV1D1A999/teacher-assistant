@@ -5,6 +5,7 @@
 //     不改好不许入库，不擅自猜测填进去。
 //  3. 重复行标“与已有课程重复”，默认不勾选导入，用户可手动取消勾选。
 //  4. 点“确认导入”才调 CourseService 逐条入库并展开实例，同时记 ImportHistory。
+import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,10 +92,10 @@ class _ImportReviewPageState extends ConsumerState<ImportReviewPage> {
     await db.into(db.importHistories).insert(
           ImportHistoriesCompanion.insert(
             sourceType: widget.sourceType,
-            fileName: widget.fileName,
-            totalRows: _rows.length,
-            successRows: ok,
-            duplicateRows: skipped,
+            fileName: Value(widget.fileName),
+            totalRows: Value(_rows.length),
+            successRows: Value(ok),
+            duplicateRows: Value(skipped),
           ),
         );
     if (mounted) {
