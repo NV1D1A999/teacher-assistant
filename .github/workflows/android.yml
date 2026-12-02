@@ -45,6 +45,12 @@ jobs:
           grep -i 'kotlin' android/settings.gradle || true
           sed -i -E '/org.jetbrains.kotlin.android/s/version "[^"]*"/version "1.9.24"/' android/settings.gradle
           grep -i 'kotlin' android/settings.gradle
+          # 模板的 AGP 7.3.0 太老，硬拉 Kotlin 1.7.x 编译器，跳过检查的参数也不生效。
+          # 升到 Flutter 3.24 时代的标准组合：AGP 8.3.0 + Gradle 8.7 + Kotlin 1.9.24。
+          sed -i -E '/com.android.application/s/version "[^"]*"/version "8.3.0"/' android/settings.gradle
+          sed -i -E 's|gradle-[0-9.]+-all.zip|gradle-8.7-all.zip|' android/gradle/wrapper/gradle-wrapper.properties
+          grep 'com.android.application' android/settings.gradle
+          grep distributionUrl android/gradle/wrapper/gradle-wrapper.properties
           # 双保险：Flutter 的 Gradle 插件还可能从根 build.gradle 的
           # ext.kotlin_version 取 Kotlin 版本，settings.gradle 改了也不生效。
           # 两边都写 1.9.24，并把三个 Gradle 文件打印出来，方便下次直接看。
