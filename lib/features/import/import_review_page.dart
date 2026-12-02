@@ -57,6 +57,7 @@ class _ImportReviewPageState extends ConsumerState<ImportReviewPage> {
   Future<void> _confirmImport() async {
     final db = ref.read(databaseProvider);
     final semesters = await db.select(db.semesters).get();
+    if (!mounted) return;
     if (semesters.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('请先在设置里添加学期')),
