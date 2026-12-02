@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.teacher.assistant.MainActivity
@@ -23,10 +25,25 @@ class AlarmReceiver : BroadcastReceiver() {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "lesson_reminders"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // v1.0.4：提醒必须能听见。2026-12-02 22:00 真机测试：通知到了但没声音没震动。
+            // 通知渠道建好后系统不让改设置，所以先删旧渠道再重建，把声音+震动写死进去
+            // （之前只依赖默认值，在 ColorOS 上没响）。删掉重建会重置用户对该渠道的手动设置，
+            // 对上课提醒来说可以接受。
+            nm.deleteNotificationChannel(channelId)
+            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val audioAttrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
             val channel = NotificationChannel(
                 channelId, "上课提醒",
                 NotificationManager.IMPORTANCE_HIGH,
-            ).apply { description = "课前提醒与每晚明日课程汇总" }
+            ).apply {
+                description = "课前提醒与每晚明日课程汇总"
+                setSound(soundUri, audioAttrs)
+                vibrationPattern = longArrayOf(0, 500, 200, 500, 200, 500)
+                enableVibration(true)
+            }
             nm.createNotificationChannel(channel)
         }
         val openIntent = Intent(context, MainActivity::class.java).apply {
@@ -43,6 +60,10 @@ class AlarmReceiver : BroadcastReceiver() {
             .setContentText(body.lines().firstOrNull() ?: body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+            .setVibrate(longArrayOf(0, 500, 200, 500, 200, 500))
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
