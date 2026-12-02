@@ -43,7 +43,7 @@ jobs:
           # kotlin-stdlib（metadata 1.9.0），导致 compileReleaseKotlin 失败。
           # 统一强制到 1.9.24，并打印出来确认。
           grep -i 'kotlin' android/settings.gradle || true
-          sed -i -E 's/(org.jetbrains.kotlin.android" version ")[^"]*"/\1 1.9.24"/' android/settings.gradle
+          sed -i -E '/org.jetbrains.kotlin.android/s/version "[^"]*"/version "1.9.24"/' android/settings.gradle
           grep -i 'kotlin' android/settings.gradle
       - name: Install dependencies
         run: flutter pub get
