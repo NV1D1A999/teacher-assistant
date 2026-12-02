@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/schedule_logic.dart';
-import '../../data/app_database.dart';
 import '../../data/course_service.dart';
 import '../../data/database_provider.dart';
 

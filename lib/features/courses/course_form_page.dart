@@ -3,6 +3,7 @@
 // 单双周（每周/单周/双周/指定周数）、默认教材材料（逗号或换行分隔）。
 // 时间用 TimePicker 选，不手输，避免 "九点" 这类解析失败；
 // 若以后从 OCR/Excel 进来，解析失败的字段进核对页标“待确认”，不猜。
+import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
